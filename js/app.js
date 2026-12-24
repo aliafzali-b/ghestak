@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 
 let records = [];
 let editingId = null;
+let keepDraft = false; // A new record was closed by Back, a tap outside or a swipe.
 
 /* ---------- List and total ---------- */
 
@@ -49,7 +50,7 @@ function ask(question, yesLabel) {
   $('ask-text').textContent = question;
   $('ask-yes').textContent = yesLabel;
   dialog.returnValue = '';
-  dialog.showModal();
+  sheets.open(dialog);
   return new Promise((resolve) => {
     dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
   });
@@ -82,12 +83,16 @@ function openForm(record) {
   editingId = record?.id ?? null;
   $('form-title').textContent = record ? 'ویرایش' : 'ثبت جدید';
   $('delete-button').hidden = !record;
-  $(record?.amount < 0 ? 'kind-payment' : 'kind-debt').checked = true;
   $('form-error').textContent = '';
-  $('description').value = record?.description ?? '';
-  $('amount').value = record ? formatAmount(Math.abs(record.amount)) : '';
-  setDate(record?.date ?? today());
-  $('form-dialog').showModal();
+  if (record || !keepDraft) {
+    $(record?.amount < 0 ? 'kind-payment' : 'kind-debt').checked = true;
+    $('description').value = record?.description ?? '';
+    $('amount').value = record ? formatAmount(Math.abs(record.amount)) : '';
+    setDate(record?.date ?? today());
+  }
+  keepDraft = false;
+  $('form-dialog').returnValue = '';
+  sheets.open($('form-dialog'));
   // For a new record, open the keyboard right away.
   if (record) $('form-title').focus(); else $('description').focus();
 }
@@ -131,7 +136,7 @@ async function saveForm(event) {
   saving = true;
   try {
     await db.save(record);
-    $('form-dialog').close();
+    $('form-dialog').close('done');
     await refresh();
     toast('ذخیره شد');
     // Ask the browser not to clear the data when storage is low.
@@ -148,7 +153,7 @@ async function deleteRecord() {
   if (!await ask(`«${$('description').value.trim()}» حذف شود؟`, 'حذف')) return;
   try {
     await db.remove(editingId);
-    $('form-dialog').close();
+    $('form-dialog').close('done');
     await refresh();
     toast('حذف شد');
   } catch (error) {
@@ -235,7 +240,11 @@ $('rows').addEventListener('click', (event) => {
 });
 
 $('form').addEventListener('submit', saveForm);
-$('cancel-button').addEventListener('click', () => $('form-dialog').close());
+$('cancel-button').addEventListener('click', () => $('form-dialog').close('done'));
+$('form-dialog').addEventListener('close', () => {
+  const typed = $('description').value.trim() || $('amount').value;
+  keepDraft = editingId === null && $('form-dialog').returnValue !== 'done' && Boolean(typed);
+});
 $('delete-button').addEventListener('click', deleteRecord);
 $('amount').addEventListener('input', formatAmountInput);
 $('month').addEventListener('change', () => fillDays(Number($('day').value)));
@@ -248,7 +257,7 @@ $('description').addEventListener('keydown', (event) => {
   }
 });
 
-$('menu-button').addEventListener('click', () => $('menu-dialog').showModal());
+$('menu-button').addEventListener('click', () => sheets.open($('menu-dialog')));
 $('menu-close').addEventListener('click', () => $('menu-dialog').close());
 $('export-button').addEventListener('click', exportBackup);
 $('import-button').addEventListener('click', () => $('import-file').click());

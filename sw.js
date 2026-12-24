@@ -1,7 +1,7 @@
 'use strict';
 
 // Change this number on every release so installed apps get the new files.
-const VERSION = '4';
+const VERSION = '5';
 
 const PREFIX = 'ghestak-';
 const CACHE = PREFIX + VERSION;
@@ -11,6 +11,7 @@ const FILES = [
   './manifest.webmanifest',
   './js/db.js',
   './js/format.js',
+  './js/sheet.js',
   './js/app.js',
   './fonts/vazirmatn.woff2',
   './icons/icon-192.png',

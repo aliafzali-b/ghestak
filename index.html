@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./style.css">
   <script src="./js/db.js" defer></script>
   <script src="./js/format.js" defer></script>
+  <script src="./js/sheet.js" defer></script>
   <script src="./js/app.js" defer></script>
 </head>
 <body>
@@ -47,6 +48,7 @@
   <p id="toast" class="toast" role="status"></p>
 
   <dialog id="form-dialog" aria-labelledby="form-title">
+    <div class="handle"></div>
     <form id="form" novalidate>
       <h2 id="form-title" tabindex="-1">ثبت جدید</h2>
 
@@ -81,6 +83,7 @@
   </dialog>
 
   <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <div class="handle"></div>
     <h2 id="menu-title">پشتیبان</h2>
     <p>اطلاعات فقط روی همین دستگاه ذخیره می‌شود. هر از گاهی یک فایل پشتیبان بگیرید.</p>
     <button type="button" id="export-button" class="primary">گرفتن فایل پشتیبان</button>
