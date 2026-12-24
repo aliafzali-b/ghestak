@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <!-- Blocks any request to other servers. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#1f3263">
+  <meta name="description" content="دفترچه شخصی بدهی فروشگاه‌ها">
+  <title>قسطک</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./js/db.js" defer></script>
+  <script src="./js/format.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <h1>قسطک</h1>
+      <button type="button" id="menu-button" class="menu-button" aria-label="پشتیبان‌گیری و بازیابی">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+        </svg>
+      </button>
+    </div>
+    <p class="total-label">جمع کل بدهی</p>
+    <p class="total"><span id="total">۰</span> <small>تومان</small></p>
+  </header>
+
+  <main>
+    <table id="table" hidden>
+      <thead>
+        <tr><th scope="col">تاریخ</th><th scope="col">شرح</th><th scope="col">مبلغ</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="empty" hidden>هنوز بدهی ثبت نشده است.<br>برای شروع، دکمه پایین را بزنید.</p>
+  </main>
+
+  <div class="action">
+    <button type="button" id="add-button" class="primary">ثبت بدهی جدید</button>
+  </div>
+
+  <p id="toast" class="toast" role="status"></p>
+
+  <dialog id="form-dialog" aria-labelledby="form-title">
+    <form id="form" novalidate>
+      <h2 id="form-title" tabindex="-1">ثبت بدهی جدید</h2>
+
+      <label for="description">شرح</label>
+      <input id="description" type="text" maxlength="100" autocomplete="off" enterkeyhint="next" placeholder="مثلاً سوپرمارکت">
+
+      <label for="amount">مبلغ (تومان)</label>
+      <input id="amount" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="۰">
+
+      <fieldset>
+        <legend>تاریخ</legend>
+        <div class="date">
+          <select id="day" aria-label="روز"></select>
+          <select id="month" aria-label="ماه"></select>
+          <select id="year" aria-label="سال"></select>
+        </div>
+      </fieldset>
+
+      <p id="form-error" class="error" role="alert"></p>
+
+      <button type="submit" class="primary">ذخیره</button>
+      <div class="pair">
+        <button type="button" id="cancel-button">انصراف</button>
+        <button type="button" id="delete-button" class="danger">حذف بدهی</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title">پشتیبان</h2>
+    <p>بدهی‌ها فقط روی همین دستگاه ذخیره می‌شوند. هر از گاهی یک فایل پشتیبان بگیرید.</p>
+    <button type="button" id="export-button" class="primary">گرفتن فایل پشتیبان</button>
+    <button type="button" id="import-button">بازیابی از فایل</button>
+    <button type="button" id="menu-close">بستن</button>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </dialog>
+
+  <dialog id="ask-dialog" aria-labelledby="ask-text">
+    <p id="ask-text" class="ask-text"></p>
+    <div class="pair">
+      <button type="button" id="ask-no">انصراف</button>
+      <button type="button" id="ask-yes" class="danger"></button>
+    </div>
+  </dialog>
+</body>
+</html>
