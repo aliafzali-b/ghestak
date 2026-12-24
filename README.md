@@ -2,6 +2,8 @@
 
 A very simple Persian notebook for shop debts. Installable, works offline, and keeps all data on the device.
 
+Payments to a shop are saved as records with a negative amount and reduce the total.
+
 ## Deploy to GitHub Pages
 
 1. Create a public GitHub repository named `ghestak`.

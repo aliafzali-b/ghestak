@@ -15,6 +15,7 @@
   --rule: #cdd8ea;
   --margin: #d9485f;
   --danger: #b3263e;
+  --payment: #17713f;
 }
 
 * { box-sizing: border-box; }
@@ -89,7 +90,9 @@ th:nth-child(2) { width: 100%; }
 
 th:last-child, td:last-child { text-align: end; white-space: nowrap; }
 
-td:last-child { font-weight: 700; }
+td:last-child { direction: ltr; text-align: left; font-weight: 700; }
+
+.payment td:last-child, .payment small { color: var(--payment); }
 
 td button {
   width: 100%;
@@ -176,7 +179,31 @@ form > input { margin-bottom: .875rem; }
 
 input::placeholder { color: #717c97; }
 
-#amount { direction: ltr; text-align: right; font-size: 1.375rem; font-weight: 700; }
+#amount { direction: ltr; text-align: left; font-size: 1.375rem; font-weight: 700; }
+
+/* Debt or payment switch */
+.kind { display: flex; gap: .625rem; margin-bottom: .875rem; }
+
+.kind label { position: relative; flex: 1; margin: 0; font-size: 1.0625rem; }
+
+.kind input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.kind span {
+  display: grid;
+  place-items: center;
+  min-height: 3.25rem;
+  border: 1px solid #8794b3;
+  border-radius: .75rem;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.kind :checked + span { border-color: var(--cover); background: var(--cover); color: #fff; }
+
+#kind-payment:checked + span { border-color: var(--payment); background: var(--payment); }
+
+.kind :focus-visible + span { outline: 3px solid #6f9bf0; outline-offset: 2px; }
 
 .date { display: grid; grid-template-columns: 1fr 1.5fr 1.2fr; gap: .5rem; }
 

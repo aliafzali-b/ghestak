@@ -1,6 +1,7 @@
 'use strict';
 
 // Local storage. Record: { id, date: "1405-10-03", description, amount }
+// A payment is stored with a negative amount, so the total is a plain sum.
 const db = (() => {
   const NAME = 'ghestak';
   const STORE = 'debts';

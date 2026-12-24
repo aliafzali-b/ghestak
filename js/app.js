@@ -19,11 +19,19 @@ async function refresh() {
     button.textContent = record.description;
     row.insertCell().textContent = formatDate(record.date);
     row.insertCell().append(button);
+    if (record.amount < 0) {
+      row.className = 'payment';
+      const tag = document.createElement('small');
+      tag.textContent = ' (پرداخت)';
+      button.append(tag);
+    }
     row.insertCell().textContent = formatAmount(record.amount);
     return row;
   }));
 
-  $('total').textContent = formatAmount(records.reduce((sum, record) => sum + record.amount, 0));
+  const total = records.reduce((sum, record) => sum + record.amount, 0);
+  $('total-label').textContent = total < 0 ? 'بیشتر از بدهی پرداخت کرده‌اید' : 'جمع کل بدهی';
+  $('total').textContent = formatAmount(Math.abs(total));
   $('table').hidden = records.length === 0;
   $('empty').hidden = records.length > 0;
 }
@@ -72,11 +80,12 @@ function setDate(date) {
 
 function openForm(record) {
   editingId = record?.id ?? null;
-  $('form-title').textContent = record ? 'ویرایش بدهی' : 'ثبت بدهی جدید';
+  $('form-title').textContent = record ? 'ویرایش' : 'ثبت جدید';
   $('delete-button').hidden = !record;
+  $(record?.amount < 0 ? 'kind-payment' : 'kind-debt').checked = true;
   $('form-error').textContent = '';
   $('description').value = record?.description ?? '';
-  $('amount').value = record ? formatAmount(record.amount) : '';
+  $('amount').value = record ? formatAmount(Math.abs(record.amount)) : '';
   setDate(record?.date ?? today());
   $('form-dialog').showModal();
   // For a new record, open the keyboard right away.
@@ -115,7 +124,7 @@ async function saveForm(event) {
   const record = {
     date: makeDate($('year').value, $('month').value, $('day').value),
     description,
-    amount,
+    amount: $('kind-payment').checked ? -amount : amount,
   };
   if (editingId !== null) record.id = editingId;
 
@@ -136,7 +145,7 @@ async function saveForm(event) {
 }
 
 async function deleteRecord() {
-  if (!await ask(`بدهی «${$('description').value.trim()}» حذف شود؟`, 'حذف')) return;
+  if (!await ask(`«${$('description').value.trim()}» حذف شود؟`, 'حذف')) return;
   try {
     await db.remove(editingId);
     $('form-dialog').close();
@@ -203,7 +212,7 @@ async function importBackup() {
     return;
   }
 
-  const question = `${toPersian(imported.length)} بدهی از فایل جایگزین ${toPersian(records.length)} بدهی فعلی شود؟ بدهی‌های فعلی پاک می‌شوند.`;
+  const question = `${toPersian(imported.length)} مورد از فایل جایگزین ${toPersian(records.length)} مورد فعلی شود؟ موارد فعلی پاک می‌شوند.`;
   if (!await ask(question, 'جایگزین کن')) return;
 
   try {

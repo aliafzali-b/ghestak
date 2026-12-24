@@ -1,7 +1,7 @@
 'use strict';
 
 // Change this number on every release so installed apps get the new files.
-const VERSION = '2';
+const VERSION = '4';
 
 const PREFIX = 'ghestak-';
 const CACHE = PREFIX + VERSION;

@@ -16,7 +16,7 @@ const onlyDigits = (text) => text
   .replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x0660)
   .replace(/\D/g, '');
 
-const formatAmount = (number) => toPersian(String(number).replace(/\B(?=(\d{3})+$)/g, '٬'));
+const formatAmount = (number) => toPersian(String(number).replace('-', '−').replace(/\B(?=(\d{3})+$)/g, '٬'));
 
 const formatDate = (date) => toPersian(date.replaceAll('-', '/'));
 
@@ -46,5 +46,6 @@ function isValidDate(date) {
   return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth(year, month);
 }
 
+// Negative amounts are payments.
 const isValidAmount = (amount) =>
-  Number.isInteger(amount) && amount > 0 && String(amount).length <= MAX_AMOUNT_DIGITS;
+  Number.isInteger(amount) && amount !== 0 && String(Math.abs(amount)).length <= MAX_AMOUNT_DIGITS;
